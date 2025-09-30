@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Untukmu, Sayang ❤️</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      font-family: 'Segoe UI', sans-serif;
+      overflow: hidden;
+    }
+
+    .envelope {
+      position: relative;
+      width: 320px;
+      height: 220px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      cursor: pointer;
+      overflow: hidden;
+      animation: float 3s ease-in-out infinite;
+      z-index: 10;
+    }
+
+    .flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 50%;
+      background: #e63946;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top;
+      transition: transform 1s;
+    }
+
+    .letter {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: white;
+      text-align: center;
+      padding: 20px;
+      box-sizing: border-box;
+      transition: top 1s; /* ✅ diperbaiki, hapus delay */
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .letter::-webkit-scrollbar { width: 6px; }
+    .letter::-webkit-scrollbar-thumb { background: #e63946; border-radius: 3px; }
+
+    .letter h1 {
+      color: #e63946;
+      font-size: 1.8em;
+      margin-bottom: 10px;
+    }
+
+    .letter p {
+      color: #444;
+      font-size: 1.05em;
+      line-height: 1.6;
+      text-align: left;
+    }
+
+    .button {
+      background: #e63946;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      margin-top: 15px;
+      font-size: 1em;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 0 15px rgba(230,57,70,0.6);
+    }
+    .button:hover { 
+      background: #d62839; 
+      transform: scale(1.1); 
+      box-shadow: 0 0 25px rgba(230,57,70,0.8);
+    }
+
+    .open .flap { transform: rotateX(180deg); }
+    .open .letter { top: 0; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* Hati jatuh */
+    .falling-heart {
+      position: absolute;
+      top: -50px;
+      font-size: 20px;
+      color: red;
+      animation: fall linear infinite;
+      opacity: 0.8;
+    }
+    @keyframes fall { to { transform: translateY(110vh); opacity: 0; } }
+
+    /* Jawaban */
+    .response {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255,255,255,0.9);
+      padding: 15px 25px;
+      border-radius: 30px;
+      font-size: 1.2em;
+      color: #e63946;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      opacity: 0;
+      transition: opacity 1s;
+      z-index: 20;
+    }
+    .response.show { opacity: 1; }
+
+    /* Kembang api */
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Mawar jatuh */
+    .rose {
+      position: absolute;
+      top: -50px;
+      font-size: 24px;
+      animation: fall linear infinite;
+      opacity: 0.9;
+    }
+
+    /* Foto muncul */
+    .photo-popup {
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 15; /* ✅ tidak nutup amplop */
+      opacity: 0;
+      transition: opacity 1s;
+      pointer-events: none; /* ✅ biar klik tetap kena amplop */
+    }
+    .photo-popup img {
+      max-width: 250px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+    .photo-popup.show {
+      opacity: 1;
+    }
+
+    /* Responsif HP */
+    @media (max-width: 480px) {
+      .envelope {
+        width: 90%;
+        height: 200px;
+      }
+      .letter h1 { font-size: 1.5em; }
+      .letter p { font-size: 0.95em; }
+      .photo-popup img { max-width: 180px; }
+    }
+
+    /* Layar awal */
+    .start-screen {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.7);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      z-index: 30;
+      color: white;
+      font-size: 1.5em;
+    }
+    .start-screen button {
+      margin-top: 20px;
+      padding: 12px 30px;
+      font-size: 1.1em;
+      border-radius: 30px;
+      border: none;
+      background: #e63946;
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 0 15px rgba(230,57,70,0.6);
+      transition: 0.3s;
+    }
+    .start-screen button:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 25px rgba(230,57,70,0.8);
+    }
+  </style>
+</head>
+<body>
+  <div class="start-screen" id="startScreen">
+    <div>Hai sayangg ❤️ siap buka suratnya?</div>
+    <button onclick="startExperience()">Buka Surat</button>
+  </div>
+
+  <div class="envelope" id="envelope">
+    <div class="flap"></div>
+    <div class="letter">
+      <h1>Maafkan Aku ❤️</h1>
+      <p>
+        sayangg maafin aku ya ninggalin kamu pas kamu lagi kangen"nya,
+        maaf jga karena kamu udah cerita panjang lebar tapi aku balasnya kek dikit bgt gitu maafin yaa sayangg,
+        jangan berenti cerita ke aku pliss aku suka banget denger kamu cerita:(,
+        maafin aku ya sayangg plisss.
+      </p>
+      <button class="button" onclick="showResponse()">di klik ya sayangg</button>
+    </div>
+  </div>
+
+  <!-- Musik default / latar -->
+  <audio id="bg-music" loop>
+    <source src="https://www.bensound.com/bensound-music/bensound-romantic.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Musik khusus ketika tombol diklik -->
+  <audio id="special-music">
+    <source src="sorry.mp3" type="audio/mpeg">
+  </audio>
+
+  <div class="response" id="response">Sekali lagi aku minta maaf ya sayangg, 
+                                      maaf kalo webnya jelek hehe ❤️</div>
+
+  <!-- Foto -->
+  <div class="photo-popup" id="photoPopup">
+    <img src="maaf.jpg" alt="Foto kita">
+  </div>
+
+  <canvas id="fireworks"></canvas>
+
+  <script>
+    // start screen
+    function startExperience() {
+      document.getElementById("startScreen").style.display = "none";
+      document.getElementById("bg-music").play();
+    }
+
+    // buka amplop
+    const envelope = document.getElementById("envelope");
+    envelope.addEventListener("click", () => {
+      envelope.classList.toggle("open");
+    });
+
+    // hati jatuh
+    function createHeart() {
+      const heart = document.createElement("div");
+      heart.classList.add("falling-heart");
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.fontSize = (15 + Math.random() * 25) + "px";
+      heart.style.animationDuration = (3 + Math.random() * 4) + "s";
+      heart.innerText = "💖";
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 7000);
+    }
+    setInterval(createHeart, 400);
+
+    // jawaban + kembang api + mawar + musik khusus + foto
+    function showResponse() {
+      const resp = document.getElementById("response");
+      resp.classList.add("show");
+      setTimeout(() => resp.classList.remove("show"), 4000);
+      launchFireworks();
+      launchRoses();
+
+      // tampilkan foto
+      const photo = document.getElementById("photoPopup");
+      photo.classList.add("show");
+      setTimeout(() => photo.classList.remove("show"), 5000);
+
+      // hentikan musik latar, lalu mainkan musik khusus
+      const bg = document.getElementById("bg-music");
+      const special = document.getElementById("special-music");
+      bg.pause();
+      special.currentTime = 0;
+      special.play();
+    }
+
+    // Kembang api
+    const canvas = document.getElementById("fireworks");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    window.addEventListener("resize", () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+
+    class Firework {
+      constructor(x, y, color) {
+        this.x = x;
+        this.y = y;
+        this.color = color;
+        this.particles = [];
+        for (let i = 0; i < 50; i++) {
+          this.particles.push({
+            x: x,
+            y: y,
+            dx: (Math.random() - 0.5) * 6,
+            dy: (Math.random() - 0.5) * 6,
+            life: 100
+          });
+        }
+      }
+      draw() {
+        this.particles.forEach(p => {
+          ctx.fillStyle = this.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+      update() {
+        this.particles.forEach(p => {
+          p.x += p.dx;
+          p.y += p.dy;
+          p.dy += 0.05;
+          p.life--;
+        });
+        this.particles = this.particles.filter(p => p.life > 0);
+      }
+    }
+
+    let fireworks = [];
+    function launchFireworks() {
+      const colors = ["#ff4d6d", "#ffcc00", "#00ffcc", "#ff6b6b"];
+      for (let i = 0; i < 3; i++) {
+        fireworks.push(
+          new Firework(
+            Math.random() * canvas.width,
+            Math.random() * canvas.height / 2,
+            colors[Math.floor(Math.random() * colors.length)]
+          )
+        );
+      }
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      fireworks.forEach((fw, i) => {
+        fw.update();
+        fw.draw();
+        if (fw.particles.length === 0) fireworks.splice(i, 1);
+      });
+    }
+    animate();
+
+    // Mawar jatuh
+    function launchRoses() {
+      for (let i = 0; i < 15; i++) {
+        setTimeout(() => {
+          const rose = document.createElement("div");
+          rose.classList.add("rose");
+          rose.style.left = Math.random() * 100 + "vw";
+          rose.style.fontSize = (20 + Math.random() * 20) + "px";
+          rose.style.animationDuration = (4 + Math.random() * 3) + "s";
+          rose.innerText = "🌹";
+          document.body.appendChild(rose);
+          setTimeout(() => rose.remove(), 8000);
+        }, i * 300);
+      }
+    }
+  </script>
+</body>
+</html>
